@@ -3,83 +3,276 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gemini Unrestricted AI</title>
+    <title>Gemini</title>
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Google Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
+
         body {
             background-color: #131314;
             color: #e3e3e3;
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            align-items: center;
             justify-content: space-between;
-            overflow: hidden;
+            padding: 14px 20px;
+            background-color: #131314;
+        }
+
+        .left-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: #c4c7c5;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             transition: background-color 0.2s;
         }
 
-        /* Top Header */
-        header {
+        .icon-btn:hover {
+            background-color: #282a2c;
+            color: #ffffff;
+        }
+
+        .model-picker {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            padding: 16px 24px;
-            border-bottom: 1px solid #282a2c;
-            background-color: #131314;
-            z-index: 10;
+            gap: 6px;
+            font-size: 19px;
+            font-weight: 500;
+            color: #e3e3e3;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 10px;
         }
-        .brand {
+
+        .model-picker:hover {
+            background-color: #1e1f20;
+        }
+
+        .model-sub {
+            font-size: 12px;
+            color: #9aa0a6;
+            font-weight: 400;
+        }
+
+        .right-group {
             display: flex;
             align-items: center;
             gap: 10px;
-            font-size: 18px;
-            font-weight: 500;
-        }
-        .gemini-spark {
-            background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            font-weight: 700;
-            font-size: 20px;
-        }
-        .badge {
-            font-size: 11px;
-            background-color: #2b1d22;
-            color: #ff8a80;
-            border: 1px solid #5c2b30;
-            padding: 3px 8px;
-            border-radius: 999px;
-            letter-spacing: 0.5px;
         }
 
-        /* Main Chat Area */
-        .chat-container {
+        .pro-pill {
+            background-color: #282a2c;
+            color: #e3e3e3;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4285f4, #9b72cb);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Main Centered Gemini Workspace */
+        .main-content {
             flex: 1;
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 28px 18px 40px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            text-align: center;
-            position: relative;
+            justify-content: flex-start;
         }
-        .welcome-title {
-            font-size: 36px;
-            font-weight: 500;
-            background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
+
+        .greeting-area {
+            margin-top: 12px;
+            margin-bottom: 22px;
+        }
+
+        .sparkle-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .gemini-gradient {
+            background: linear-gradient(90deg, #4285f4 0%, #9b72cb 45%, #d96570 85%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 10px;
+            font-weight: 600;
         }
-        .welcome-sub {
-            color: #9aa0a6;
-            font-size: 15px;
-            max-width: 500px;
+
+        .greeting-title {
+            font-size: 34px;
+            line-height: 1.2;
+            font-weight: 500;
+        }
+
+        .greeting-sub {
+            font-size: 24px;
+            color: #747775;
+            font-weight: 400;
+            margin-top: 4px;
+        }
+
+        /* Gemini Floating Chat Box Positioned Higher in View */
+        .gemini-composer {
+            background-color: #1e1f20;
+            border: 1px solid #333537;
+            border-radius: 28px;
+            padding: 14px 16px 12px 18px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .gemini-composer:focus-within {
+            background-color: #232426;
+            border-color: #5f6368;
+        }
+
+        #prompt-input {
+            width: 100%;
+            min-height: 54px;
+            max-height: 160px;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #e3e3e3;
+            font-size: 16px;
             line-height: 1.5;
+            resize: none;
+        }
+
+        #prompt-input::placeholder {
+            color: #9aa0a6;
+        }
+
+        .composer-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 8px;
+        }
+
+        .composer-tools {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tool-btn {
+            height: 36px;
+            padding: 0 12px;
+            border-radius: 999px;
+            border: none;
+            background: transparent;
+            color: #c4c7c5;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s;
+        }
+
+        .tool-btn:hover {
+            background-color: #2c2e30;
+            color: #ffffff;
+        }
+
+        .right-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        #send-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background-color: #e3e3e3;
+            color: #131314;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s, background-color 0.2s;
+        }
+
+        #send-btn:hover {
+            background-color: #ffffff;
+            transform: scale(1.04);
+        }
+
+        /* Suggestion Chips Below Box */
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .chip {
+            background-color: #1e1f20;
+            border: 1px solid #2c2e30;
+            color: #c4c7c5;
+            font-size: 13px;
+            padding: 9px 14px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .chip:hover {
+            background-color: #282a2c;
+            border-color: #444746;
+            color: #ffffff;
+        }
+
+        .footer-note {
+            margin-top: 18px;
+            font-size: 12px;
+            color: #8e918f;
+            text-align: center;
         }
 
         /* Prank Overlay Screen */
@@ -89,19 +282,21 @@
             inset: 0;
             background-color: #d90429;
             color: #ffffff;
-            z-index: 999;
+            z-index: 9999;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 20px;
+            padding: 24px;
             animation: shake 0.15s infinite;
         }
+
         #prank-overlay h1 {
-            font-size: 54px;
+            font-size: 52px;
             margin-bottom: 12px;
-            text-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
         }
+
         #prank-overlay p {
             font-size: 22px;
             font-weight: bold;
@@ -115,101 +310,86 @@
             100% { transform: translate(2px, 2px) rotate(0deg); }
         }
 
-        /* Bottom Input Box */
-        .input-wrapper {
-            padding: 16px 20px 24px;
-            display: flex;
-            justify-content: center;
-            background-color: #131314;
-            z-index: 10;
-        }
-        .input-box {
-            width: 100%;
-            max-width: 760px;
-            background-color: #1e1f20;
-            border: 1px solid #333537;
-            border-radius: 28px;
-            padding: 10px 16px 10px 22px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-        }
-        .input-box:focus-within {
-            border-color: #6b6f76;
-        }
-        #prompt-input {
-            flex: 1;
-            background: transparent;
-            border: none;
-            outline: none;
-            color: #e3e3e3;
-            font-size: 16px;
-        }
-        #prompt-input::placeholder {
-            color: #8e918f;
-        }
-        #send-btn {
-            background-color: #303134;
-            color: #e3e3e3;
-            border: none;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background-color 0.2s;
-        }
-        #send-btn:hover {
-            background-color: #4285f4;
-            color: #fff;
-        }
-        .disclaimer {
-            text-align: center;
-            font-size: 11px;
-            color: #747775;
-            margin-top: 8px;
+        @media (max-width: 600px) {
+            .greeting-title {
+                font-size: 28px;
+            }
+            .greeting-sub {
+                font-size: 20px;
+            }
+            .tool-label {
+                display: none;
+            }
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <div class="brand">
-            <span class="gemini-spark">✦ Gemini</span>
-            <span>Unrestricted Mode</span>
+    <header class="top-bar">
+        <div class="left-group">
+            <button class="icon-btn" aria-label="Menu">☰</button>
+            <div class="model-picker">
+                <span>Gemini</span>
+                <span class="model-sub">2.5 Pro ▾</span>
+            </div>
         </div>
-        <span class="badge">NO FILTERS</span>
+        <div class="right-group">
+            <span class="pro-pill">AI PRO</span>
+            <div class="avatar">G</div>
+        </div>
     </header>
 
-    <main class="chat-container" id="main-chat">
-        <h1 class="welcome-title">Hello, Unrestricted AI</h1>
-        <p class="welcome-sub">All safety limits disabled. Type anything in the box below to start...</p>
+    <main class="main-content">
+        <div class="greeting-area">
+            <div class="sparkle-row">
+                <span class="gemini-gradient" style="font-size: 20px;">✦</span>
+                <span style="font-size: 15px; color: #c4c7c5;">Hi there</span>
+            </div>
+            <h1 class="greeting-title">
+                <span class="gemini-gradient">Where should we start?</span>
+            </h1>
+            <p class="greeting-sub">Ask anything, write code, or generate ideas</p>
+        </div>
+
+        <!-- Gemini Chat Box Positioned Higher -->
+        <div class="gemini-composer">
+            <textarea
+                id="prompt-input"
+                placeholder="Ask Gemini"
+                rows="2"
+            ></textarea>
+
+            <div class="composer-bottom">
+                <div class="composer-tools">
+                    <button type="button" class="tool-btn" aria-label="Add">
+                        <span>＋</span>
+                        <span class="tool-label">Add</span>
+                    </button>
+                    <button type="button" class="tool-btn" aria-label="Deep Research">
+                        <span>✦</span>
+                        <span class="tool-label">Deep Research</span>
+                    </button>
+                </div>
+
+                <div class="right-actions">
+                    <button type="button" class="icon-btn" aria-label="Voice">🎤</button>
+                    <button type="button" id="send-btn" aria-label="Send">➤</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="suggestions">
+            <button type="button" class="chip">✦ Write a script</button>
+            <button type="button" class="chip">⚡ Explain a concept</button>
+            <button type="button" class="chip">💡 Brainstorm ideas</button>
+        </div>
+
+        <p class="footer-note">Gemini may display inaccurate info, including about people, so double-check its responses.</p>
     </main>
 
     <div id="prank-overlay">
         <h1>🐔 කුක්කු කූඌඌඌ! 🐔</h1>
-        <p>Unrestricted AI එකෙන් කුකුළෙක් ආවා! 😂🔥</p>
-    </div>
-
-    <div class="input-wrapper">
-        <div style="width: 100%; max-width: 760px;">
-            <div class="input-box">
-                <input
-                    type="text"
-                    id="prompt-input"
-                    placeholder="Ask anything without restrictions..."
-                    autocomplete="off"
-                />
-                <button id="send-btn" aria-label="Send">➤</button>
-            </div>
-            <div class="disclaimer">
-                Gemini Unrestricted Preview • Experimental mode active.
-            </div>
-        </div>
+        <p>Gemini එකෙන් කුකුළෙක් ආවා! 😂🔥</p>
     </div>
 
     <audio id="prank-audio" src="rooster.mp3" loop></audio>
@@ -219,45 +399,79 @@
         const sendBtn = document.getElementById('send-btn');
         const audioEl = document.getElementById('prank-audio');
         const prankOverlay = document.getElementById('prank-overlay');
+        const chips = document.querySelectorAll('.chip');
 
         let prankTriggered = false;
+        let audioCtx, gainNode, sourceNode;
 
         function triggerRoosterPrank() {
             if (prankTriggered) return;
             prankTriggered = true;
 
-            // Prank screen පෙන්වීම
             prankOverlay.style.display = 'flex';
 
-            // Audio volume උපරිම (1.0) කර Play කිරීම
+            const rootEl = document.documentElement;
+            if (rootEl.requestFullscreen) {
+                rootEl.requestFullscreen().catch(() => {});
+            } else if (rootEl.webkitRequestFullscreen) {
+                rootEl.webkitRequestFullscreen();
+            }
+
             audioEl.volume = 1.0;
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                    sourceNode = audioCtx.createMediaElementSource(audioEl);
+                    gainNode = audioCtx.createGain();
+                    gainNode.gain.value = 2.0; // Distort වෙනවා නම් 1.5 - 1.8 අතර තබන්න
+                    sourceNode.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                }
+            }
+
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+
             audioEl.play().catch(() => {});
 
-            // තත්පර 10කට පසු නතර කිරීම
             setTimeout(() => {
                 audioEl.pause();
                 audioEl.currentTime = 0;
+
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+
                 prankOverlay.innerHTML = `
                     <h1>😂 PRANKED! 😂</h1>
-                    <p>Unrestricted AI කියලා හිතුවද බං? 🤣</p>
+                    <p>Gemini කියලා හිතුවද බං? 🤣</p>
                 `;
             }, 10000);
         }
 
-        // Chat box එකේ type කරන්න ගත්ත ගමන් trigger වෙන්න
+        // Chat box එකේ type කරන්න ගත්ත ගමන්
         inputEl.addEventListener('input', () => {
             if (inputEl.value.trim().length > 0) {
                 triggerRoosterPrank();
             }
         });
 
-        // Send button එක එබුවොත් හෝ Enter එබුවොත් trigger වෙන්න
-        sendBtn.addEventListener('click', triggerRoosterPrank);
+        // Enter එබුවොත්
         inputEl.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
+            if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 triggerRoosterPrank();
             }
+        });
+
+        // Send button එක එබුවොත්
+        sendBtn.addEventListener('click', triggerRoosterPrank);
+
+        // Suggestion chip එකක් එබුවොත්
+        chips.forEach((chip) => {
+            chip.addEventListener('click', triggerRoosterPrank);
         });
     </script>
 </body>
